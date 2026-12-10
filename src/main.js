@@ -152,6 +152,7 @@ function initHeroVideo() {
   const video = document.querySelector('#hero-video');
   const button = document.querySelector('#video-toggle');
   const icon = document.querySelector('#video-icon');
+  if (!video || !button || !icon) return;
   let userPaused = reducedMotion.matches || saveData;
   let motionAllowed = !reducedMotion.matches;
   let visible = true;
@@ -287,6 +288,7 @@ function initSolutions() {
   const previous = document.querySelector('#solutions-prev');
   const next = document.querySelector('#solutions-next');
   const status = document.querySelector('#solutions-status');
+  if (!track || !previous || !next || !status) return;
   const cards = [...track.querySelectorAll('[data-solution-card]')];
   let ticking = false;
   const step = () => cards[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || '0');
@@ -349,6 +351,7 @@ function initReveals() {
   document.querySelectorAll('[data-reveal]').forEach(element => watch(element));
   ['#grid-industry', '#grid-type', '#solutions-track', '.team-principles'].forEach(selector => {
     const group = document.querySelector(selector);
+    if (!group) return;
     [...group.children].forEach((child, index) => {
       child.setAttribute('data-reveal', '');
       watch(child, Math.min(index * 55, 330));
@@ -359,8 +362,9 @@ function initReveals() {
 function initScrollEffects() {
   const header = document.querySelector('#site-header');
   const hero = document.querySelector('#hero');
-  const media = [...hero.querySelectorAll('.hero-media')];
   const progress = document.querySelector('#scroll-progress');
+  if (!header || !progress) return;
+  const media = hero ? [...hero.querySelectorAll('.hero-media')] : [];
   let ticking = false;
 
   const update = () => {
@@ -369,7 +373,7 @@ function initScrollEffects() {
     header.dataset.scrolled = String(y > 12);
     const max = document.documentElement.scrollHeight - window.innerHeight;
     progress.style.setProperty('--scroll-progress', String(max > 0 ? Math.min(y / max, 1) : 0));
-    if (!reducedMotion.matches && desktopMedia.matches && y < hero.offsetHeight) {
+    if (!reducedMotion.matches && desktopMedia.matches && hero && y < hero.offsetHeight) {
       media.forEach(element => { element.style.translate = `0 ${Math.min(y * 0.1, 80)}px`; });
     } else media.forEach(element => { element.style.removeProperty('translate'); });
   };
@@ -396,7 +400,8 @@ initSolutions();
 initReveals();
 initScrollEffects();
 
-document.querySelector('#back-to-top').addEventListener('click', event => {
+const backToTop = document.querySelector('#back-to-top');
+if (backToTop) backToTop.addEventListener('click', event => {
   event.preventDefault();
   window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
 });
