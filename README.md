@@ -1,5 +1,3 @@
-# 德国司马化工展示站
-
 静态 HTML、Tailwind CSS 与原生 JavaScript，无前端框架。
 
 ## 本地开发
@@ -16,7 +14,7 @@ npm run dev
 ## 文件与约定
 
 - `index.html`：导航、Hero、产品、关于、解决方案、团队及页脚。
-- `about.html`：Z&S Ceramco 品牌页面，包含品牌、产品、研发创新、技术支持与环境责任板块；内容图片使用官网远程链接。
+- `about.html`：Z&S 品牌页面，包含品牌、产品、研发创新、技术支持与环境责任板块；内容图片使用官网远程链接。
 - `zs-group.html`：Z&S 集团页面，包含集团概况、理念、价值观、责任与全球布局板块；内容图片使用官网远程链接。
 - `product-finder.html`：产品查询工具，关键词搜索与按应用行业、助剂类型筛选，示例数据在页面底部 `window.FINDER_PRODUCTS` 中维护。
 - `src/input.css`：字体和页面背景变量、共享组件、响应式规则与动画。
