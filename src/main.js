@@ -322,6 +322,114 @@ function initSolutions() {
   update();
 }
 
+function initProductFinder() {
+  const root = document.querySelector('#finder');
+  if (!root) return;
+
+  const products = Array.isArray(window.FINDER_PRODUCTS) ? window.FINDER_PRODUCTS : [];
+  const query = root.querySelector('#finder-query');
+  const results = root.querySelector('#finder-results');
+  const count = root.querySelector('#finder-count');
+  const empty = root.querySelector('#finder-empty');
+  const reset = root.querySelector('#finder-reset');
+  const boxes = [...root.querySelectorAll('input[data-filter]')];
+
+  const escapeHtml = value => value.replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[char]);
+
+  const selected = key => boxes.filter(box => box.dataset.filter === key && box.checked).map(box => box.value);
+
+  const tagHtml = items => items
+    .map(item => `<span class="rounded-sm border border-gray-900/10 px-2 py-0.5 text-xs text-gray-500">${escapeHtml(item)}</span>`)
+    .join('');
+
+  const specIcon = {
+    form: '<path d="M12 3c3 4.2 6 7 6 10a6 6 0 1 1-12 0c0-3 3-5.8 6-10Z" />',
+    pack: '<path d="m12 3 9 5v8l-9 5-9-5V8l9-5Z" /><path d="m3 8 9 5 9-5" /><path d="M12 13v8" />',
+    base: '<circle cx="7" cy="7" r="2.5" /><circle cx="17" cy="9" r="2.5" /><circle cx="11" cy="17" r="2.5" /><path d="m9.2 8.3 5.3-.6M8.4 9.4l1.6 5.1M15.6 11.3l-3.1 4" />',
+  };
+  const specHtml = (icon, value) => `
+    <span class="inline-flex items-center gap-2 text-xs text-gray-500">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-gray-400">${specIcon[icon]}</svg>
+      ${escapeHtml(value)}
+    </span>`;
+
+  const cardHtml = product => `
+    <article class="flex flex-col gap-4 rounded-md border border-gray-300 bg-white p-5 transition-[box-shadow,border-color] duration-300 hover:border-blue-700 hover:shadow-lg motion-reduce:transition-none sm:flex-row sm:items-center sm:gap-6 sm:p-6">
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h3 class="text-base font-semibold text-gray-950">${escapeHtml(product.name)}</h3>
+          <span class="rounded-sm bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">${escapeHtml(product.type)}</span>
+        </div>
+        <p class="mt-2 text-sm leading-6 text-gray-600">${escapeHtml(product.desc)}</p>
+        <div class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
+          ${specHtml('form', product.form)}
+          ${specHtml('pack', product.pack)}
+          ${specHtml('base', product.base)}
+        </div>
+        <div class="mt-3 flex flex-wrap gap-2">${tagHtml(product.industries)}</div>
+      </div>
+      <div class="flex shrink-0 flex-wrap gap-2 self-start sm:flex-col sm:items-stretch sm:self-center">
+        <a
+          href="#"
+          class="inline-flex items-center justify-center gap-2 rounded-md border border-gray-900/16 px-4 py-2 text-sm font-medium text-gray-800 transition-colors duration-300 hover:border-blue-700 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-500 motion-reduce:transition-none"
+        >
+          查看详情
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a
+          href="#"
+          class="inline-flex items-center justify-center gap-2 rounded-md border border-gray-900/16 px-4 py-2 text-sm font-medium text-gray-600 transition-colors duration-300 hover:border-blue-700 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-500 motion-reduce:transition-none"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M4 19h16" />
+          </svg>
+          下载 PDF
+        </a>
+        <a
+          href="#footer"
+          class="inline-flex items-center justify-center gap-2 rounded-md border border-blue-700 px-4 py-2 text-sm font-medium text-blue-700 transition-colors duration-300 hover:bg-blue-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 motion-reduce:transition-none"
+        >
+          申请样品
+        </a>
+      </div>
+    </article>`;
+
+  const render = () => {
+    const keyword = query.value.trim().toLowerCase();
+    const industries = selected('industry');
+    const types = selected('type');
+    const list = products.filter(product => {
+      const haystack = `${product.name} ${product.type} ${product.desc} ${product.industries.join(' ')}`.toLowerCase();
+      const matchesKeyword = !keyword || haystack.includes(keyword);
+      const matchesIndustry = industries.length === 0 || industries.some(item => product.industries.includes(item));
+      const matchesType = types.length === 0 || types.includes(product.type);
+      return matchesKeyword && matchesIndustry && matchesType;
+    });
+    count.textContent = `共 ${list.length} 个产品`;
+    empty.hidden = list.length !== 0;
+    reset.disabled = !keyword && industries.length === 0 && types.length === 0;
+    results.innerHTML = list.map(cardHtml).join('');
+  };
+
+  query.addEventListener('input', render);
+  boxes.forEach(box => box.addEventListener('input', render));
+  reset.addEventListener('click', () => {
+    query.value = '';
+    boxes.forEach(box => { box.checked = false; });
+    render();
+    query.focus();
+  });
+  render();
+}
+
 function initReveals() {
   const observer = 'IntersectionObserver' in window && !reducedMotion.matches
     ? new IntersectionObserver(entries => {
@@ -397,6 +505,7 @@ initExplodedPhoneIcon();
 initLayeredProductIcon();
 initProductTabs();
 initSolutions();
+initProductFinder();
 initReveals();
 initScrollEffects();
 

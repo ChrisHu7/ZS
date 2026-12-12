@@ -18,8 +18,9 @@ npm run dev
 - `index.html`：导航、Hero、产品、关于、解决方案、团队及页脚。
 - `about.html`：Z&S Ceramco 品牌页面，包含品牌、产品、研发创新、技术支持与环境责任板块；内容图片使用官网远程链接。
 - `zs-group.html`：Z&S 集团页面，包含集团概况、理念、价值观、责任与全球布局板块；内容图片使用官网远程链接。
+- `product-finder.html`：产品查询工具，关键词搜索与按应用行业、助剂类型筛选，示例数据在页面底部 `window.FINDER_PRODUCTS` 中维护。
 - `src/input.css`：字体和页面背景变量、共享组件、响应式规则与动画。
-- `src/main.js`：导航、视频、产品 Tab、卡片轮播及返回顶部；各初始化函数对缺失元素做空值保护，可在两页间共用。
+- `src/main.js`：导航、视频、产品 Tab、卡片轮播、产品查询及返回顶部；各初始化函数对缺失元素做空值保护，可在各页面间共用。
 - `scripts/dev-server.js`：静态开发服务器、Tailwind 监听及 SSE 自动刷新。
 - `assets/styles.css`：编译产物，请修改源 CSS 后重新构建。
 
